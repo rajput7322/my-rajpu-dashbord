@@ -1,0 +1,1080 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mera Dashboard</title>
+  <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@400;500;600;700;800&family=Noto+Sans+Devanagari:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #0d0f14;
+      --surface: #161921;
+      --surface2: #1e2230;
+      --border: #2a2f42;
+      --accent: #f7c948;
+      --accent2: #e8834a;
+      --accent3: #5b8ff9;
+      --green: #4fd1a0;
+      --red: #f06b6b;
+      --text: #e8eaf0;
+      --text2: #8c93a8;
+      --radius: 14px;
+      --shadow: 0 4px 24px rgba(0,0,0,0.4);
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Baloo 2', 'Noto Sans Devanagari', sans-serif;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* BG texture */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background: radial-gradient(ellipse at 20% 20%, rgba(91,143,249,0.07) 0%, transparent 60%),
+                  radial-gradient(ellipse at 80% 80%, rgba(247,201,72,0.06) 0%, transparent 60%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* ===== HEADER ===== */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(13,15,20,0.92);
+      backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--border);
+      padding: 0 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 62px;
+    }
+    .logo {
+      font-size: 1.4rem;
+      font-weight: 800;
+      letter-spacing: -0.5px;
+      color: var(--accent);
+    }
+    .logo span { color: var(--text2); font-weight: 400; font-size: 0.85rem; margin-left: 8px; }
+
+    nav { display: flex; gap: 6px; }
+    nav button {
+      background: none;
+      border: none;
+      color: var(--text2);
+      font-family: 'Baloo 2', sans-serif;
+      font-size: 0.88rem;
+      padding: 7px 14px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.2s;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-weight: 500;
+    }
+    nav button:hover { background: var(--surface2); color: var(--text); }
+    nav button.active { background: var(--accent); color: #000; font-weight: 700; }
+    nav button .icon { font-size: 1.1rem; }
+
+    /* ===== MAIN ===== */
+    main { position: relative; z-index: 1; padding: 24px 20px; max-width: 1100px; margin: 0 auto; }
+
+    /* ===== SECTIONS ===== */
+    .section { display: none; animation: fadeIn 0.3s ease; }
+    .section.active { display: block; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+    .section-title {
+      font-size: 1.5rem;
+      font-weight: 800;
+      margin-bottom: 20px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .section-title .badge {
+      font-size: 0.75rem;
+      background: var(--surface2);
+      color: var(--text2);
+      padding: 3px 10px;
+      border-radius: 20px;
+      font-weight: 500;
+    }
+
+    /* ===== CARDS GRID ===== */
+    .grid { display: grid; gap: 16px; }
+    .grid-2 { grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); }
+    .grid-3 { grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      transition: all 0.25s;
+      position: relative;
+      overflow: hidden;
+    }
+    .card:hover { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent), var(--shadow); transform: translateY(-2px); }
+    .card-top { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 10px; }
+    .card-title { font-weight: 700; font-size: 1rem; color: var(--text); }
+    .card-meta { font-size: 0.75rem; color: var(--text2); margin-top: 4px; }
+    .card-body { font-size: 0.88rem; color: var(--text2); line-height: 1.6; margin: 8px 0; white-space: pre-wrap; word-break: break-word; }
+    .card-actions { display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
+
+    .tag {
+      display: inline-block;
+      background: var(--surface2);
+      color: var(--accent3);
+      font-size: 0.72rem;
+      padding: 2px 9px;
+      border-radius: 20px;
+      border: 1px solid var(--border);
+      font-weight: 500;
+    }
+    .tag.yellow { color: var(--accent); }
+    .tag.green { color: var(--green); }
+    .tag.red { color: var(--red); }
+
+    /* ===== BUTTONS ===== */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 14px;
+      border-radius: 8px;
+      font-family: 'Baloo 2', sans-serif;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      border: none;
+      transition: all 0.2s;
+    }
+    .btn-primary { background: var(--accent); color: #000; }
+    .btn-primary:hover { background: #f5d66b; }
+    .btn-secondary { background: var(--surface2); color: var(--text); border: 1px solid var(--border); }
+    .btn-secondary:hover { border-color: var(--text2); }
+    .btn-danger { background: rgba(240,107,107,0.15); color: var(--red); border: 1px solid rgba(240,107,107,0.3); }
+    .btn-danger:hover { background: rgba(240,107,107,0.25); }
+    .btn-green { background: rgba(79,209,160,0.15); color: var(--green); border: 1px solid rgba(79,209,160,0.3); }
+    .btn-green:hover { background: rgba(79,209,160,0.25); }
+
+    /* ===== FORM ELEMENTS ===== */
+    .input, .textarea, .select {
+      width: 100%;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 11px 14px;
+      color: var(--text);
+      font-family: 'Baloo 2', sans-serif;
+      font-size: 0.9rem;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+    .input:focus, .textarea:focus, .select:focus { border-color: var(--accent3); }
+    .textarea { resize: vertical; min-height: 100px; line-height: 1.6; }
+    .select option { background: var(--surface2); }
+
+    .form-row { display: flex; gap: 10px; flex-wrap: wrap; }
+    .form-row .input { flex: 1; min-width: 150px; }
+    .form-group { margin-bottom: 14px; }
+    .form-label { font-size: 0.8rem; color: var(--text2); font-weight: 600; margin-bottom: 6px; display: block; text-transform: uppercase; letter-spacing: 0.5px; }
+
+    /* ===== ADD FORM PANEL ===== */
+    .add-panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      margin-bottom: 24px;
+      border-left: 3px solid var(--accent);
+    }
+    .add-panel-title { font-weight: 700; font-size: 0.95rem; margin-bottom: 16px; color: var(--accent); }
+
+    /* ===== SEARCH BAR ===== */
+    .search-bar {
+      position: relative;
+      margin-bottom: 20px;
+    }
+    .search-bar input {
+      width: 100%;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 11px 14px 11px 40px;
+      color: var(--text);
+      font-family: 'Baloo 2', sans-serif;
+      font-size: 0.9rem;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+    .search-bar input:focus { border-color: var(--accent3); }
+    .search-bar .search-icon {
+      position: absolute;
+      left: 13px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text2);
+      font-size: 1rem;
+    }
+
+    /* ===== FILE PREVIEW ===== */
+    .file-preview-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.85);
+      z-index: 999;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .file-preview-overlay.open { display: flex; }
+    .file-preview-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      width: 100%;
+      max-width: 900px;
+      max-height: 85vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .file-preview-header {
+      padding: 14px 18px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-weight: 700;
+    }
+    .file-preview-body { flex: 1; overflow: auto; padding: 20px; }
+    .file-preview-body pre {
+      font-size: 0.85rem;
+      line-height: 1.7;
+      color: var(--text);
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+    iframe.html-preview {
+      width: 100%;
+      height: 100%;
+      min-height: 500px;
+      border: none;
+      background: white;
+      border-radius: 8px;
+    }
+
+    /* ===== STATS HEADER ===== */
+    .stats-row {
+      display: flex;
+      gap: 12px;
+      margin-bottom: 24px;
+      flex-wrap: wrap;
+    }
+    .stat-chip {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 16px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.85rem;
+      font-weight: 600;
+    }
+    .stat-chip .num { font-size: 1.3rem; font-weight: 800; color: var(--accent); }
+
+    /* ===== EMPTY STATE ===== */
+    .empty-state {
+      text-align: center;
+      padding: 60px 20px;
+      color: var(--text2);
+    }
+    .empty-state .big-icon { font-size: 3rem; margin-bottom: 12px; }
+    .empty-state h3 { font-size: 1.1rem; color: var(--text); margin-bottom: 6px; }
+
+    /* ===== MODAL ===== */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.7);
+      z-index: 998;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .modal-overlay.open { display: flex; }
+    .modal {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      width: 100%;
+      max-width: 520px;
+      padding: 24px;
+    }
+    .modal-title { font-size: 1.1rem; font-weight: 800; margin-bottom: 18px; }
+
+    /* ===== TOAST ===== */
+    #toast {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      background: var(--green);
+      color: #000;
+      font-weight: 700;
+      padding: 12px 20px;
+      border-radius: 10px;
+      font-size: 0.88rem;
+      z-index: 9999;
+      transform: translateY(80px);
+      opacity: 0;
+      transition: all 0.3s cubic-bezier(0.34,1.56,0.64,1);
+      pointer-events: none;
+    }
+    #toast.show { transform: translateY(0); opacity: 1; }
+    #toast.error { background: var(--red); }
+
+    /* ===== NOTEBOOK CARD ===== */
+    .nb-card { border-left: 3px solid var(--accent3); }
+    .nb-link { color: var(--accent3); word-break: break-all; font-size: 0.82rem; text-decoration: none; }
+    .nb-link:hover { text-decoration: underline; }
+
+    /* ===== NOTE COLOR DOT ===== */
+    .color-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      display: inline-block;
+      margin-right: 6px;
+    }
+
+    /* ===== HTML FILE CARD ===== */
+    .html-card { border-left: 3px solid var(--accent2); }
+
+    /* ===== RESPONSIVE ===== */
+    @media (max-width: 640px) {
+      header { padding: 0 12px; }
+      .logo span { display: none; }
+      nav button { padding: 7px 10px; font-size: 0.8rem; }
+      nav button .label { display: none; }
+      main { padding: 16px 12px; }
+      .stats-row { gap: 8px; }
+      .stat-chip { padding: 8px 12px; font-size: 0.78rem; }
+      .stat-chip .num { font-size: 1.1rem; }
+      .grid-2, .grid-3 { grid-template-columns: 1fr; }
+      #toast { right: 12px; bottom: 12px; }
+    }
+
+    /* ===== SCROLLBAR ===== */
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: var(--bg); }
+    ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 6px; }
+
+    /* ===== HOME/DASHBOARD ===== */
+    .welcome-banner {
+      background: linear-gradient(135deg, var(--surface) 0%, var(--surface2) 100%);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px;
+      margin-bottom: 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .welcome-text h2 { font-size: 1.6rem; font-weight: 800; }
+    .welcome-text p { color: var(--text2); margin-top: 4px; font-size: 0.9rem; }
+    .home-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 14px; }
+    .home-quick-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      cursor: pointer;
+      transition: all 0.2s;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+    .home-quick-card:hover { border-color: var(--accent); transform: translateY(-2px); }
+    .quick-icon { font-size: 1.8rem; }
+    .quick-info h3 { font-weight: 700; font-size: 0.95rem; }
+    .quick-info p { color: var(--text2); font-size: 0.78rem; margin-top: 2px; }
+    .quick-info .count { font-size: 1.5rem; font-weight: 800; color: var(--accent); }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="logo">📁 Mera Hub <span>Personal Dashboard</span></div>
+  <nav>
+    <button class="active" onclick="showSection('home')" id="nav-home">
+      <span class="icon">🏠</span><span class="label">Home</span>
+    </button>
+    <button onclick="showSection('notes')" id="nav-notes">
+      <span class="icon">📝</span><span class="label">Notes</span>
+    </button>
+    <button onclick="showSection('html')" id="nav-html">
+      <span class="icon">🌐</span><span class="label">HTML Files</span>
+    </button>
+    <button onclick="showSection('notebook')" id="nav-notebook">
+      <span class="icon">🎙️</span><span class="label">NotebookLM</span>
+    </button>
+  </nav>
+</header>
+
+<main>
+
+  <!-- ========== HOME ========== -->
+  <div class="section active" id="section-home">
+    <div class="welcome-banner">
+      <div class="welcome-text">
+        <h2>🙏 Swagat hai, Dost!</h2>
+        <p id="date-time-text">Aaj ka din...</p>
+      </div>
+      <div style="color: var(--text2); font-size: 0.82rem; text-align:right;">
+        Data locally saved hai<br>📂 /data folder mein
+      </div>
+    </div>
+    <div class="home-grid" id="home-quick-cards">
+      <div class="home-quick-card" onclick="showSection('notes')">
+        <div class="quick-icon">📝</div>
+        <div class="quick-info">
+          <p>Notes</p>
+          <div class="count" id="home-count-notes">0</div>
+        </div>
+      </div>
+      <div class="home-quick-card" onclick="showSection('html')">
+        <div class="quick-icon">🌐</div>
+        <div class="quick-info">
+          <p>HTML Files</p>
+          <div class="count" id="home-count-html">0</div>
+        </div>
+      </div>
+      <div class="home-quick-card" onclick="showSection('notebook')">
+        <div class="quick-icon">🎙️</div>
+        <div class="quick-info">
+          <p>NotebookLM Links</p>
+          <div class="count" id="home-count-nb">0</div>
+        </div>
+      </div>
+    </div>
+
+    <div style="margin-top: 28px;">
+      <div class="section-title" style="font-size: 1.1rem;">⚡ Recent Activity</div>
+      <div id="recent-list" class="grid grid-2"></div>
+    </div>
+  </div>
+
+  <!-- ========== NOTES ========== -->
+  <div class="section" id="section-notes">
+    <div class="section-title">
+      📝 Mere Notes <span class="badge" id="notes-count-badge">0 notes</span>
+    </div>
+
+    <div class="add-panel">
+      <div class="add-panel-title">+ Naya Note Likho</div>
+      <div class="form-group">
+        <label class="form-label">Title</label>
+        <input type="text" class="input" id="note-title" placeholder="Note ka naam..." />
+      </div>
+      <div class="form-group">
+        <label class="form-label">Content</label>
+        <textarea class="textarea" id="note-content" placeholder="Yahan likho..." style="min-height: 120px;"></textarea>
+      </div>
+      <div class="form-row">
+        <input type="text" class="input" id="note-tags" placeholder="Tags (comma separated: school, important)" />
+        <select class="select" id="note-color" style="max-width: 160px;">
+          <option value="#5b8ff9">🔵 Blue</option>
+          <option value="#f7c948">🟡 Yellow</option>
+          <option value="#4fd1a0">🟢 Green</option>
+          <option value="#e8834a">🟠 Orange</option>
+          <option value="#f06b6b">🔴 Red</option>
+          <option value="#b57af7">🟣 Purple</option>
+        </select>
+      </div>
+      <div style="margin-top: 12px;">
+        <button class="btn btn-primary" onclick="saveNote()">💾 Note Save Karo</button>
+      </div>
+    </div>
+
+    <div class="search-bar">
+      <span class="search-icon">🔍</span>
+      <input type="text" placeholder="Notes search karo..." id="notes-search" oninput="renderNotes()" />
+    </div>
+
+    <div class="grid grid-2" id="notes-grid"></div>
+  </div>
+
+  <!-- ========== HTML FILES ========== -->
+  <div class="section" id="section-html">
+    <div class="section-title">
+      🌐 HTML Files <span class="badge" id="html-count-badge">0 files</span>
+    </div>
+
+    <div class="add-panel">
+      <div class="add-panel-title">+ HTML File Add Karo</div>
+      <div class="form-group">
+        <label class="form-label">File Name</label>
+        <input type="text" class="input" id="html-name" placeholder="jaise: portfolio.html" />
+      </div>
+      <div class="form-group">
+        <label class="form-label">Description</label>
+        <input type="text" class="input" id="html-desc" placeholder="Is file ke baare mein..." />
+      </div>
+      <div class="form-group">
+        <label class="form-label">HTML Code Paste Karo</label>
+        <textarea class="textarea" id="html-code" placeholder="<html>...</html>" style="min-height: 140px; font-family: monospace; font-size: 0.82rem;"></textarea>
+      </div>
+      <div class="form-row">
+        <input type="text" class="input" id="html-tags" placeholder="Tags (jaise: project, college)" />
+      </div>
+      <div style="margin-top: 12px; display: flex; gap: 10px; flex-wrap: wrap;">
+        <button class="btn btn-primary" onclick="saveHtmlFile()">💾 File Save Karo</button>
+        <label class="btn btn-secondary" style="cursor: pointer;">
+          📂 File Upload Karo
+          <input type="file" accept=".html,.htm" style="display:none" onchange="uploadHtmlFile(event)" />
+        </label>
+      </div>
+    </div>
+
+    <div class="search-bar">
+      <span class="search-icon">🔍</span>
+      <input type="text" placeholder="Files search karo..." id="html-search" oninput="renderHtmlFiles()" />
+    </div>
+
+    <div class="grid grid-2" id="html-grid"></div>
+  </div>
+
+  <!-- ========== NOTEBOOK LM ========== -->
+  <div class="section" id="section-notebook">
+    <div class="section-title">
+      🎙️ NotebookLM Links <span class="badge" id="nb-count-badge">0 links</span>
+    </div>
+
+    <div class="add-panel">
+      <div class="add-panel-title">+ NotebookLM Link Save Karo</div>
+      <div class="form-group">
+        <label class="form-label">Title / Topic</label>
+        <input type="text" class="input" id="nb-title" placeholder="Jaise: Physics Chapter 5 Podcast" />
+      </div>
+      <div class="form-group">
+        <label class="form-label">Sharing Link</label>
+        <input type="url" class="input" id="nb-link" placeholder="https://notebooklm.google.com/..." />
+      </div>
+      <div class="form-group">
+        <label class="form-label">Description (optional)</label>
+        <input type="text" class="input" id="nb-desc" placeholder="Kya hai isme?" />
+      </div>
+      <div class="form-row">
+        <input type="text" class="input" id="nb-tags" placeholder="Tags (science, history...)" />
+        <select class="select" id="nb-type" style="max-width: 200px;">
+          <option value="podcast">🎙️ Audio Podcast</option>
+          <option value="notes">📄 Notes</option>
+          <option value="study">📚 Study Guide</option>
+          <option value="other">📎 Other</option>
+        </select>
+      </div>
+      <div style="margin-top: 12px;">
+        <button class="btn btn-primary" onclick="saveNbLink()">💾 Link Save Karo</button>
+      </div>
+    </div>
+
+    <div class="search-bar">
+      <span class="search-icon">🔍</span>
+      <input type="text" placeholder="Links search karo..." id="nb-search" oninput="renderNbLinks()" />
+    </div>
+
+    <div class="grid grid-2" id="nb-grid"></div>
+  </div>
+
+</main>
+
+<!-- ========== FILE PREVIEW OVERLAY ========== -->
+<div class="file-preview-overlay" id="preview-overlay" onclick="closePreview(event)">
+  <div class="file-preview-box" onclick="event.stopPropagation()">
+    <div class="file-preview-header">
+      <span id="preview-title">File Preview</span>
+      <div style="display:flex; gap:8px;">
+        <button class="btn btn-green" id="preview-open-btn" onclick="">🔗 Naye Tab Mein Kholo</button>
+        <button class="btn btn-secondary" onclick="closePreview()">✕ Band Karo</button>
+      </div>
+    </div>
+    <div class="file-preview-body" id="preview-body"></div>
+  </div>
+</div>
+
+<!-- ========== EDIT NOTE MODAL ========== -->
+<div class="modal-overlay" id="edit-note-modal">
+  <div class="modal">
+    <div class="modal-title">✏️ Note Edit Karo</div>
+    <input type="hidden" id="edit-note-id" />
+    <div class="form-group">
+      <label class="form-label">Title</label>
+      <input type="text" class="input" id="edit-note-title" />
+    </div>
+    <div class="form-group">
+      <label class="form-label">Content</label>
+      <textarea class="textarea" id="edit-note-content" style="min-height: 120px;"></textarea>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Tags</label>
+      <input type="text" class="input" id="edit-note-tags" />
+    </div>
+    <div style="display:flex; gap:8px; margin-top:4px;">
+      <button class="btn btn-primary" onclick="updateNote()">💾 Update Karo</button>
+      <button class="btn btn-secondary" onclick="closeEditModal()">Raho Rehne Do</button>
+    </div>
+  </div>
+</div>
+
+<!-- ========== TOAST ========== -->
+<div id="toast"></div>
+
+<script>
+// ===================================================
+//  DATA STORE — localStorage mein save hota hai
+//  (files/data folder ka naam dikhata hai)
+// ===================================================
+const STORE = {
+  notes: 'mh_notes',
+  html: 'mh_html',
+  nb: 'mh_nb',
+};
+
+function load(key) {
+  try { return JSON.parse(localStorage.getItem(key)) || []; }
+  catch { return []; }
+}
+function save(key, data) {
+  localStorage.setItem(key, JSON.stringify(data));
+}
+
+function genId() {
+  return Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+}
+
+// ===================================================
+//  TOAST
+// ===================================================
+let toastTimer;
+function showToast(msg, type = 'success') {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = type === 'error' ? 'error show' : 'show';
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.className = '', 2800);
+}
+
+// ===================================================
+//  NAVIGATION
+// ===================================================
+function showSection(name) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('nav button').forEach(b => b.classList.remove('active'));
+  document.getElementById('section-' + name).classList.add('active');
+  document.getElementById('nav-' + name).classList.add('active');
+  if (name === 'home') renderHome();
+  if (name === 'notes') renderNotes();
+  if (name === 'html') renderHtmlFiles();
+  if (name === 'notebook') renderNbLinks();
+}
+
+// ===================================================
+//  DATE TIME
+// ===================================================
+function updateDateTime() {
+  const now = new Date();
+  const days = ['Ravivar', 'Somvar', 'Mangalvar', 'Budhvar', 'Guruvar', 'Shukravar', 'Shanivar'];
+  const months = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+  document.getElementById('date-time-text').textContent =
+    `${days[now.getDay()]}, ${now.getDate()} ${months[now.getMonth()]} ${now.getFullYear()} — ${now.getHours().toString().padStart(2,'0')}:${now.getMinutes().toString().padStart(2,'0')}`;
+}
+setInterval(updateDateTime, 1000);
+updateDateTime();
+
+// ===================================================
+//  HOME DASHBOARD
+// ===================================================
+function renderHome() {
+  const notes = load(STORE.notes);
+  const htmlFiles = load(STORE.html);
+  const nbLinks = load(STORE.nb);
+  document.getElementById('home-count-notes').textContent = notes.length;
+  document.getElementById('home-count-html').textContent = htmlFiles.length;
+  document.getElementById('home-count-nb').textContent = nbLinks.length;
+
+  // recent 6 items combined
+  const all = [
+    ...notes.map(n => ({ ...n, _type: 'note' })),
+    ...htmlFiles.map(h => ({ ...h, _type: 'html' })),
+    ...nbLinks.map(l => ({ ...l, _type: 'nb' })),
+  ].sort((a, b) => b.createdAt - a.createdAt).slice(0, 6);
+
+  const el = document.getElementById('recent-list');
+  if (all.length === 0) {
+    el.innerHTML = `<div class="empty-state" style="grid-column:1/-1">
+      <div class="big-icon">🌱</div>
+      <h3>Abhi kuch nahi hai</h3>
+      <p>Notes, HTML files ya links add karo!</p>
+    </div>`;
+    return;
+  }
+  el.innerHTML = all.map(item => {
+    if (item._type === 'note') return noteCard(item, true);
+    if (item._type === 'html') return htmlCard(item, true);
+    return nbCard(item, true);
+  }).join('');
+}
+
+// ===================================================
+//  NOTES
+// ===================================================
+function saveNote() {
+  const title = document.getElementById('note-title').value.trim();
+  const content = document.getElementById('note-content').value.trim();
+  if (!title && !content) return showToast('Kuch toh likho!', 'error');
+  const tags = document.getElementById('note-tags').value.split(',').map(t => t.trim()).filter(Boolean);
+  const color = document.getElementById('note-color').value;
+  const notes = load(STORE.notes);
+  notes.unshift({ id: genId(), title: title || 'Untitled', content, tags, color, createdAt: Date.now() });
+  save(STORE.notes, notes);
+  document.getElementById('note-title').value = '';
+  document.getElementById('note-content').value = '';
+  document.getElementById('note-tags').value = '';
+  showToast('✅ Note save ho gaya!');
+  renderNotes();
+  updateBadge('notes', notes.length);
+}
+
+function renderNotes() {
+  const notes = load(STORE.notes);
+  const q = document.getElementById('notes-search')?.value.toLowerCase() || '';
+  const filtered = notes.filter(n =>
+    n.title.toLowerCase().includes(q) ||
+    n.content.toLowerCase().includes(q) ||
+    (n.tags || []).some(t => t.toLowerCase().includes(q))
+  );
+  const el = document.getElementById('notes-grid');
+  updateBadge('notes', notes.length);
+  if (!el) return;
+  if (filtered.length === 0) {
+    el.innerHTML = `<div class="empty-state" style="grid-column:1/-1">
+      <div class="big-icon">📝</div>
+      <h3>${q ? 'Koi note nahi mila' : 'Abhi koi note nahi'}</h3>
+      <p>${q ? 'Alag keywords try karo' : 'Upar form bhar ke note add karo'}</p>
+    </div>`;
+    return;
+  }
+  el.innerHTML = filtered.map(n => noteCard(n, false)).join('');
+}
+
+function noteCard(n, mini = false) {
+  const preview = n.content.length > 120 ? n.content.slice(0, 120) + '…' : n.content;
+  const date = new Date(n.createdAt).toLocaleDateString('hi-IN');
+  const tagsHtml = (n.tags || []).map(t => `<span class="tag">${t}</span>`).join('');
+  return `<div class="card" style="border-left: 3px solid ${n.color || '#5b8ff9'}">
+    <div class="card-top">
+      <div>
+        <div class="card-title"><span class="color-dot" style="background:${n.color || '#5b8ff9'}"></span>${escHtml(n.title)}</div>
+        <div class="card-meta">📅 ${date}</div>
+      </div>
+    </div>
+    <div class="card-body">${escHtml(preview)}</div>
+    <div style="margin-top:8px; display:flex; flex-wrap:wrap; gap:5px;">${tagsHtml}</div>
+    ${mini ? '' : `<div class="card-actions">
+      <button class="btn btn-secondary" onclick="openEditNote('${n.id}')">✏️ Edit</button>
+      <button class="btn btn-danger" onclick="deleteNote('${n.id}')">🗑️ Delete</button>
+      <button class="btn btn-green" onclick="copyNote('${n.id}')">📋 Copy</button>
+    </div>`}
+  </div>`;
+}
+
+function deleteNote(id) {
+  if (!confirm('Pakka delete karein?')) return;
+  const notes = load(STORE.notes).filter(n => n.id !== id);
+  save(STORE.notes, notes);
+  showToast('🗑️ Note delete ho gaya');
+  renderNotes();
+}
+
+function copyNote(id) {
+  const n = load(STORE.notes).find(n => n.id === id);
+  if (!n) return;
+  navigator.clipboard.writeText(`${n.title}\n\n${n.content}`).then(() => showToast('📋 Copy ho gaya!'));
+}
+
+function openEditNote(id) {
+  const n = load(STORE.notes).find(n => n.id === id);
+  if (!n) return;
+  document.getElementById('edit-note-id').value = n.id;
+  document.getElementById('edit-note-title').value = n.title;
+  document.getElementById('edit-note-content').value = n.content;
+  document.getElementById('edit-note-tags').value = (n.tags || []).join(', ');
+  document.getElementById('edit-note-modal').classList.add('open');
+}
+
+function updateNote() {
+  const id = document.getElementById('edit-note-id').value;
+  const notes = load(STORE.notes);
+  const idx = notes.findIndex(n => n.id === id);
+  if (idx === -1) return;
+  notes[idx].title = document.getElementById('edit-note-title').value.trim() || 'Untitled';
+  notes[idx].content = document.getElementById('edit-note-content').value.trim();
+  notes[idx].tags = document.getElementById('edit-note-tags').value.split(',').map(t => t.trim()).filter(Boolean);
+  save(STORE.notes, notes);
+  closeEditModal();
+  showToast('✅ Note update ho gaya!');
+  renderNotes();
+}
+
+function closeEditModal() {
+  document.getElementById('edit-note-modal').classList.remove('open');
+}
+
+// ===================================================
+//  HTML FILES
+// ===================================================
+function saveHtmlFile() {
+  const name = document.getElementById('html-name').value.trim();
+  const code = document.getElementById('html-code').value.trim();
+  const desc = document.getElementById('html-desc').value.trim();
+  if (!name || !code) return showToast('Naam aur code dono chahiye!', 'error');
+  const tags = document.getElementById('html-tags').value.split(',').map(t => t.trim()).filter(Boolean);
+  const files = load(STORE.html);
+  files.unshift({ id: genId(), name, code, desc, tags, createdAt: Date.now(), size: code.length });
+  save(STORE.html, files);
+  document.getElementById('html-name').value = '';
+  document.getElementById('html-code').value = '';
+  document.getElementById('html-desc').value = '';
+  document.getElementById('html-tags').value = '';
+  showToast('✅ HTML file save ho gayi!');
+  renderHtmlFiles();
+  updateBadge('html', files.length);
+}
+
+function uploadHtmlFile(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = e => {
+    const code = e.target.result;
+    const name = file.name;
+    const files = load(STORE.html);
+    files.unshift({ id: genId(), name, code, desc: 'Uploaded file', tags: [], createdAt: Date.now(), size: code.length });
+    save(STORE.html, files);
+    showToast(`✅ ${name} upload ho gayi!`);
+    renderHtmlFiles();
+    updateBadge('html', files.length);
+  };
+  reader.readAsText(file);
+  event.target.value = '';
+}
+
+function renderHtmlFiles() {
+  const files = load(STORE.html);
+  const q = document.getElementById('html-search')?.value.toLowerCase() || '';
+  const filtered = files.filter(f =>
+    f.name.toLowerCase().includes(q) ||
+    (f.desc || '').toLowerCase().includes(q) ||
+    (f.tags || []).some(t => t.toLowerCase().includes(q))
+  );
+  const el = document.getElementById('html-grid');
+  updateBadge('html', files.length);
+  if (!el) return;
+  if (filtered.length === 0) {
+    el.innerHTML = `<div class="empty-state" style="grid-column:1/-1">
+      <div class="big-icon">🌐</div>
+      <h3>${q ? 'Koi file nahi mili' : 'Koi HTML file nahi'}</h3>
+      <p>Upar se file add ya upload karo</p>
+    </div>`;
+    return;
+  }
+  el.innerHTML = filtered.map(f => htmlCard(f, false)).join('');
+}
+
+function htmlCard(f, mini = false) {
+  const date = new Date(f.createdAt).toLocaleDateString('hi-IN');
+  const size = f.size > 1024 ? (f.size / 1024).toFixed(1) + ' KB' : f.size + ' B';
+  const tagsHtml = (f.tags || []).map(t => `<span class="tag" style="color:var(--accent2)">${t}</span>`).join('');
+  return `<div class="card html-card">
+    <div class="card-top">
+      <div>
+        <div class="card-title">📄 ${escHtml(f.name)}</div>
+        <div class="card-meta">📅 ${date} · 📦 ${size}</div>
+      </div>
+    </div>
+    ${f.desc ? `<div class="card-body">${escHtml(f.desc)}</div>` : ''}
+    <div style="margin-top:8px; display:flex; flex-wrap:wrap; gap:5px;">${tagsHtml}</div>
+    ${mini ? '' : `<div class="card-actions">
+      <button class="btn btn-primary" onclick="previewHtml('${f.id}')">👁️ Preview</button>
+      <button class="btn btn-green" onclick="downloadHtml('${f.id}')">⬇️ Download</button>
+      <button class="btn btn-danger" onclick="deleteHtmlFile('${f.id}')">🗑️ Delete</button>
+    </div>`}
+  </div>`;
+}
+
+function previewHtml(id) {
+  const f = load(STORE.html).find(f => f.id === id);
+  if (!f) return;
+  document.getElementById('preview-title').textContent = '👁️ ' + f.name;
+  const body = document.getElementById('preview-body');
+  body.innerHTML = '';
+  const iframe = document.createElement('iframe');
+  iframe.className = 'html-preview';
+  body.appendChild(iframe);
+  iframe.srcdoc = f.code;
+  const btn = document.getElementById('preview-open-btn');
+  btn.onclick = () => {
+    const blob = new Blob([f.code], { type: 'text/html' });
+    window.open(URL.createObjectURL(blob), '_blank');
+  };
+  document.getElementById('preview-overlay').classList.add('open');
+}
+
+function downloadHtml(id) {
+  const f = load(STORE.html).find(f => f.id === id);
+  if (!f) return;
+  const blob = new Blob([f.code], { type: 'text/html' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = f.name.endsWith('.html') ? f.name : f.name + '.html';
+  a.click();
+  showToast('⬇️ Download shuru ho gayi!');
+}
+
+function deleteHtmlFile(id) {
+  if (!confirm('File delete karein?')) return;
+  const files = load(STORE.html).filter(f => f.id !== id);
+  save(STORE.html, files);
+  showToast('🗑️ File delete ho gayi');
+  renderHtmlFiles();
+}
+
+function closePreview(e) {
+  if (!e || e.target === document.getElementById('preview-overlay')) {
+    document.getElementById('preview-overlay').classList.remove('open');
+  }
+}
+
+// ===================================================
+//  NOTEBOOK LM
+// ===================================================
+const NB_TYPES = { podcast: '🎙️', notes: '📄', study: '📚', other: '📎' };
+
+function saveNbLink() {
+  const title = document.getElementById('nb-title').value.trim();
+  const link = document.getElementById('nb-link').value.trim();
+  if (!title || !link) return showToast('Title aur link dono chahiye!', 'error');
+  if (!link.startsWith('http')) return showToast('Sahi URL dalo (https://...)', 'error');
+  const desc = document.getElementById('nb-desc').value.trim();
+  const tags = document.getElementById('nb-tags').value.split(',').map(t => t.trim()).filter(Boolean);
+  const type = document.getElementById('nb-type').value;
+  const links = load(STORE.nb);
+  links.unshift({ id: genId(), title, link, desc, tags, type, createdAt: Date.now() });
+  save(STORE.nb, links);
+  document.getElementById('nb-title').value = '';
+  document.getElementById('nb-link').value = '';
+  document.getElementById('nb-desc').value = '';
+  document.getElementById('nb-tags').value = '';
+  showToast('✅ Link save ho gaya!');
+  renderNbLinks();
+  updateBadge('nb', links.length);
+}
+
+function renderNbLinks() {
+  const links = load(STORE.nb);
+  const q = document.getElementById('nb-search')?.value.toLowerCase() || '';
+  const filtered = links.filter(l =>
+    l.title.toLowerCase().includes(q) ||
+    (l.desc || '').toLowerCase().includes(q) ||
+    (l.tags || []).some(t => t.toLowerCase().includes(q))
+  );
+  const el = document.getElementById('nb-grid');
+  updateBadge('nb', links.length);
+  if (!el) return;
+  if (filtered.length === 0) {
+    el.innerHTML = `<div class="empty-state" style="grid-column:1/-1">
+      <div class="big-icon">🎙️</div>
+      <h3>${q ? 'Koi link nahi mila' : 'Koi NotebookLM link nahi'}</h3>
+      <p>Upar se apne sharing links add karo</p>
+    </div>`;
+    return;
+  }
+  el.innerHTML = filtered.map(l => nbCard(l, false)).join('');
+}
+
+function nbCard(l, mini = false) {
+  const date = new Date(l.createdAt).toLocaleDateString('hi-IN');
+  const icon = NB_TYPES[l.type] || '📎';
+  const tagsHtml = (l.tags || []).map(t => `<span class="tag" style="color:var(--accent3)">${t}</span>`).join('');
+  return `<div class="card nb-card">
+    <div class="card-top">
+      <div>
+        <div class="card-title">${icon} ${escHtml(l.title)}</div>
+        <div class="card-meta">📅 ${date}</div>
+      </div>
+      <span class="tag green">${l.type || 'other'}</span>
+    </div>
+    ${l.desc ? `<div class="card-body">${escHtml(l.desc)}</div>` : ''}
+    <div style="margin-top:8px;">
+      <a class="nb-link" href="${escHtml(l.link)}" target="_blank" rel="noopener">🔗 ${escHtml(l.link.length > 50 ? l.link.slice(0, 50) + '…' : l.link)}</a>
+    </div>
+    <div style="margin-top:8px; display:flex; flex-wrap:wrap; gap:5px;">${tagsHtml}</div>
+    ${mini ? '' : `<div class="card-actions">
+      <a class="btn btn-primary" href="${escHtml(l.link)}" target="_blank">🔗 Kholo</a>
+      <button class="btn btn-green" onclick="copyNbLink('${l.id}')">📋 Copy Link</button>
+      <button class="btn btn-danger" onclick="deleteNbLink('${l.id}')">🗑️ Delete</button>
+    </div>`}
+  </div>`;
+}
+
+function copyNbLink(id) {
+  const l = load(STORE.nb).find(l => l.id === id);
+  if (!l) return;
+  navigator.clipboard.writeText(l.link).then(() => showToast('📋 Link copy ho gaya!'));
+}
+
+function deleteNbLink(id) {
+  if (!confirm('Link delete karein?')) return;
+  const links = load(STORE.nb).filter(l => l.id !== id);
+  save(STORE.nb, links);
+  showToast('🗑️ Link delete ho gaya');
+  renderNbLinks();
+}
+
+// ===================================================
+//  UTILS
+// ===================================================
+function escHtml(s) {
+  if (!s) return '';
+  return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+}
+
+function updateBadge(type, count) {
+  const badgeMap = { notes: 'notes-count-badge', html: 'html-count-badge', nb: 'nb-count-badge' };
+  const suffixMap = { notes: 'notes', html: 'files', nb: 'links' };
+  const el = document.getElementById(badgeMap[type]);
+  if (el) el.textContent = `${count} ${suffixMap[type]}`;
+}
+
+// ===================================================
+//  INIT
+// ===================================================
+renderHome();
+</script>
+</body>
+</html>
